@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Flow | Personal Finance Tracker</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    padding: 24px 16px 40px;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 750px;
+    margin: 0 auto;
+}
+
+/* Glassmorphism Card */
+.card {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(10px);
+    border-radius: 32px;
+    padding: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+/* Tabs */
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    background: #f1f5f9;
+    padding: 6px;
+    border-radius: 60px;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 12px 20px;
+    border: none;
+    background: transparent;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    color: #64748b;
+}
+
+.tab-btn.active {
+    background: white;
+    color: #1e293b;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.tab-btn:hover:not(.active) {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.tab-content {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Month Selector */
+.month-selector {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8fafc;
+    padding: 10px 16px;
+    border-radius: 60px;
+    margin-bottom: 24px;
+}
+
+.month-nav {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.month-nav button {
+    background: white;
+    border: 1px solid #e2e8f0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    color: #1e293b;
+    transition: all 0.2s;
+}
+
+.month-nav button:hover {
+    background: #3b82f6;
+    color: white;
+    border-color: #3b82f6;
+}
+
+.current-month {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    min-width: 130px;
+    text-align: center;
+}
+
+/* Form Elements */
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    display: block;
+    margin-bottom: 6px;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 18px;
+    border: 1.5px solid #e2e8f0;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    background: white;
+    font-family: inherit;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+}
+
+button {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: white;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: linear-gradient(135deg, #1e293b, #2d3a4e);
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background: #f1f5f9;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+}
+
+.btn-secondary:hover {
+    background: #e2e8f0;
+}
+
+/* Date Toggle */
+.date-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border-radius: 18px;
+}
+
+.date-toggle input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #3b82f6;
+}
+
+.date-toggle label {
+    margin: 0;
+    font-weight: 500;
+    text-transform: none;
+    font-size: 0.85rem;
+    color: #3b82f6;
+    cursor: pointer;
+}
+
+#datePickerContainer {
+    margin-top: 12px;
+    animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Add Account Section */
+.add-account-toggle {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 0.7rem;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.add-account-toggle:hover {
+    color: #3b82f6;
+}
+
+.add-account-section {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    margin-top: 8px;
+}
+
+.add-account-section.open {
+    max-height: 130px;
+}
+
+.add-account-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #f8fafc;
+    padding: 14px;
+    border-radius: 20px;
+}
+
+.add-account-form input {
+    flex: 2;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+}
+
+.add-account-form select {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+}
+
+.add-account-form button {
+    width: auto;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #10b981, #059669);
+}
+
+/* Edit Mode Indicator */
+.edit-mode-indicator {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    padding: 12px 16px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.edit-mode-indicator.active {
+    display: flex;
+}
+
+/* History Table */
+.search-box {
+    margin-bottom: 16px;
+}
+
+.search-box input {
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    border-radius: 30px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    max-height: 450px;
+    overflow-y: auto;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    background: white;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+}
+
+th {
+    text-align: left;
+    padding: 12px 10px;
+    background: #f8fafc;
+    position: sticky;
+    top: 0;
+    color: #475569;
+    font-weight: 700;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+td {
+    padding: 10px 10px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+tr:hover {
+    background: #fef9e3;
+}
+
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 30px;
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+.badge-expense { background: #fee2e2; color: #b91c1c; }
+.badge-income { background: #dcfce7; color: #15803d; }
+.badge-investment { background: #ede9fe; color: #6d28d9; }
+
+.action-buttons {
+    display: flex;
+    gap: 6px;
+}
+
+.edit-btn, .delete-btn {
+    background: none;
+    border: none;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 5px 8px;
+    border-radius: 10px;
+    width: auto;
+}
+
+.edit-btn { color: #3b82f6; background: #eff6ff; }
+.edit-btn:hover { background: #dbeafe; }
+.delete-btn { color: #ef4444; background: #fee2e2; }
+.delete-btn:hover { background: #fecaca; }
+
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #94a3b8;
+}
+
+/* Export Buttons */
+.export-buttons {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.export-buttons button {
+    flex: 1;
+    padding: 10px;
+    font-size: 0.85rem;
+}
+
+/* Toast Notification */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #1e293b;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    z-index: 1000;
+    transition: transform 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Transaction Count */
+.tx-count {
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-bottom: 12px;
+    text-align: right;
+}
+
+/* Responsive */
+@media (max-width: 550px) {
+    body {
+        padding: 16px 12px 32px;
+    }
+    .card {
+        padding: 18px;
+    }
+    .tab-btn {
+        padding: 10px 12px;
+        font-size: 0.85rem;
+    }
+    td, th {
+        font-size: 0.7rem;
+        padding: 8px 6px;
+    }
+    .current-month {
+        font-size: 0.85rem;
+        min-width: 110px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <!-- Main Card -->
+    <div class="card">
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('add')">➕ Add Transaction</button>
+            <button class="tab-btn" onclick="switchTab('history')">📜 History</button>
+        </div>
+
+        <!-- TAB 1: ADD TRANSACTION -->
+        <div id="addTab" class="tab-content active">
+            <!-- Month Selector (shows current selected month) -->
+            <div class="month-selector">
+                <div class="month-nav">
+                    <button onclick="changeMonth(-1)">←</button>
+                    <span class="current-month" id="currentMonthDisplay">April 2026</span>
+                    <button onclick="changeMonth(1)">→</button>
+                </div>
+                <button onclick="goToCurrentMonth()" class="btn-secondary" style="width: auto; padding: 6px 14px; font-size: 0.7rem;">Today</button>
+            </div>
+
+            <!-- Edit Mode Indicator -->
+            <div id="editModeIndicator" class="edit-mode-indicator">
+                <span>✏️ Editing: <strong id="editDate"></strong></span>
+                <button onclick="cancelEdit()" class="btn-secondary" style="width: auto; padding: 4px 12px;">Cancel</button>
+            </div>
+
+            <div class="form-group">
+                <label>💰 Amount (₹)</label>
+                <input type="number" id="amount" placeholder="0.00" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label>📊 Type</label>
+                <select id="type">
+                    <option value="expense">💸 Expense</option>
+                    <option value="income">📈 Income</option>
+                    <option value="investment">📊 Investment</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>💳 Mode</label>
+                <select id="mode">
+                    <option value="credit_card">Credit Card</option>
+                    <option value="bank_account">Bank Account</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>🏦 Account</label>
+                <select id="account"></select>
+            </div>
+
+            <div class="form-group">
+                <label>📁 Category</label>
+                <select id="category"></select>
+            </div>
+
+            <div class="form-group">
+                <label>📝 Remarks</label>
+                <input type="text" id="remarks" placeholder="Optional notes...">
+            </div>
+
+            <div class="date-toggle">
+                <input type="checkbox" id="customDateToggle">
+                <label for="customDateToggle">📅 Set custom date (backdate entry)</label>
+            </div>
+            <div id="datePickerContainer" style="display: none;">
+                <input type="date" id="customDate">
+            </div>
+
+            <button id="addBtn" onclick="addOrUpdateTransaction()">✓ Add Transaction</button>
+
+            <div class="add-account-toggle" onclick="toggleAddAccount()">➕ + Add new account (rarely needed)</div>
+            <div class="add-account-section" id="addAccountSection">
+                <div class="add-account-form">
+                    <input type="text" id="customAccountName" placeholder="e.g., HDFC Bank">
+                    <select id="customAccountMode">
+                        <option value="credit_card">Credit Card</option>
+                        <option value="bank_account">Bank Account</option>
+                    </select>
+                    <button onclick="addCustomAccount()">Add</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: HISTORY -->
+        <div id="historyTab" class="tab-content">
+            <div class="month-selector">
+                <div class="month-nav">
+                    <button onclick="changeMonthHistory(-1)">←</button>
+                    <span class="current-month" id="historyMonthDisplay">April 2026</span>
+                    <button onclick="changeMonthHistory(1)">→</button>
+                </div>
+                <button onclick="goToCurrentMonthHistory()" class="btn-secondary" style="width: auto; padding: 6px 14px; font-size: 0.7rem;">Today</button>
+            </div>
+
+            <div class="export-buttons">
+                <button onclick="exportToGmail()">📧 Email Report (Gmail)</button>
+                <button onclick="copyToClipboard()">📋 Copy Summary</button>
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="historySearch" placeholder="🔍 Search account, category, remarks..." onkeyup="renderHistory()">
+            </div>
+
+            <div class="tx-count" id="txCount"></div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Type</th>
+                            <th>Account</th>
+                            <th>Category</th>
+                            <th style="width:70px">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyList"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast"></div>
+
+<script>
+// Data
+let transactions = JSON.parse(localStorage.getItem("financeTrackerData")) || [];
+let customAccounts = JSON.parse(localStorage.getItem("customFinanceAccounts")) || {
+    credit_cards: ["SBI", "SBI Petrol", "Federal Bank"],
+    bank_accounts: ["Niyo", "Federal Bank", "Indian Overseas Bank"]
+};
+let currentMonth = new Date();
+let editingId = null;
+let historyMonth = new Date();
+
+// Category lists
+const categoryLists = {
+    expense: ["Shopping", "Fuel", "Food", "Bills", "EMI", "Travel", "Healthcare", "Entertainment", "Other"],
+    income: ["Salary", "Freelance", "Business", "Gift", "Refund", "Other"],
+    investment: ["Stocks", "Mutual Funds", "FD", "Real Estate", "Crypto", "SIP", "Other"]
+};
+
+// Toast notification
+function showToast(message, isError = false) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.style.background = isError ? '#dc2626' : '#1e293b';
+    toast.classList.add('show');
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 2500);
+}
+
+// Helper functions
+function formatDate(dateStr) {
+    if (!dateStr) return '';
+    let d = new Date(dateStr);
+    let day = String(d.getDate()).padStart(2,'0');
+    let month = String(d.getMonth()+1).padStart(2,'0');
+    let year = d.getFullYear();
+    return `${day}/${month}/${year}`;
+}
+
+function formatMonthYear(date) {
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    return `${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+function getTransactionsForMonth(date) {
+    let month = date.getMonth();
+    let year = date.getFullYear();
+    return transactions.filter(t => {
+        let txDate = new Date(t.date);
+        return txDate.getMonth() === month && txDate.getFullYear() === year;
+    });
+}
+
+function updateCategoryDropdown() {
+    let type = document.getElementById('type').value;
+    let categorySelect = document.getElementById('category');
+    let categories = categoryLists[type] || categoryLists.expense;
+    categorySelect.innerHTML = '';
+    categories.forEach(cat => {
+        let opt = document.createElement('option');
+        opt.value = cat;
+        opt.text = cat;
+        categorySelect.appendChild(opt);
+    });
+}
+
+// Render history
+function renderHistory() {
+    let monthTx = getTransactionsForMonth(historyMonth);
+    let searchTerm = document.getElementById('historySearch')?.value.toLowerCase() || '';
+    
+    let filtered = monthTx.filter(t => {
+        return searchTerm === '' || 
+            t.account.toLowerCase().includes(searchTerm) ||
+            t.category.toLowerCase().includes(searchTerm) ||
+            (t.remarks && t.remarks.toLowerCase().includes(searchTerm));
+    });
+    
+    document.getElementById('txCount').innerHTML = `📋 ${filtered.length} transaction${filtered.length !== 1 ? 's' : ''}`;
+    
+    let tbody = document.getElementById('historyList');
+    if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">📭 No transactions this month</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = '';
+    filtered.sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(t => {
+        let badgeClass = t.type === 'expense' ? 'badge-expense' : (t.type === 'income' ? 'badge-income' : 'badge-investment');
+        let typeText = t.type === 'expense' ? 'Expense' : (t.type === 'income' ? 'Income' : 'Investment');
+        let amountColor = t.type === 'expense' ? '#dc2626' : (t.type === 'income' ? '#16a34a' : '#8b5cf6');
+        
+        let row = tbody.insertRow();
+        row.innerHTML = `
+            <td style="font-size:0.75rem;">${t.displayDate || formatDate(t.date)}</td>
+            <td style="color:${amountColor}; font-weight:700;">₹${t.amount.toFixed(2)}</td>
+            <td><span class="badge ${badgeClass}">${typeText}</span></td>
+            <td>${t.account}</td>
+            <td>${t.category}</td>
+            <td class="action-buttons">
+                <button class="edit-btn" onclick="editTransaction(${t.id})">✏️</button>
+                <button class="delete-btn" onclick="deleteTransaction(${t.id})">🗑️</button>
+            </td>
+        `;
+    });
+}
+
+// Month navigation
+function updateMonthDisplay() {
+    document.getElementById('currentMonthDisplay').innerHTML = formatMonthYear(currentMonth);
+}
+
+function updateHistoryMonthDisplay() {
+    document.getElementById('historyMonthDisplay').innerHTML = formatMonthYear(historyMonth);
+    renderHistory();
+}
+
+function changeMonth(delta) {
+    currentMonth.setMonth(currentMonth.getMonth() + delta);
+    updateMonthDisplay();
+}
+
+function goToCurrentMonth() {
+    currentMonth = new Date();
+    updateMonthDisplay();
+}
+
+function changeMonthHistory(delta) {
+    historyMonth.setMonth(historyMonth.getMonth() + delta);
+    updateHistoryMonthDisplay();
+}
+
+function goToCurrentMonthHistory() {
+    historyMonth = new Date();
+    updateHistoryMonthDisplay();
+}
+
+// Tab switching
+function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    
+    if (tab === 'add') {
+        document.querySelector('.tab-btn').classList.add('active');
+        document.getElementById('addTab').classList.add('active');
+    } else {
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        document.getElementById('historyTab').classList.add('active');
+        renderHistory();
+    }
+}
+
+// Add/Edit transaction
+function addOrUpdateTransaction() {
+    let amount = parseFloat(document.getElementById('amount').value);
+    if (isNaN(amount) || amount <= 0) {
+        showToast('Please enter a valid amount', true);
+        return;
+    }
+    
+    let type = document.getElementById('type').value;
+    let mode = document.getElementById('mode').value;
+    let account = document.getElementById('account').value;
+    let category = document.getElementById('category').value;
+    let remarks = document.getElementById('remarks').value.trim();
+    
+    let date;
+    let customDateToggle = document.getElementById('customDateToggle').checked;
+    if (customDateToggle) {
+        let dateInput = document.getElementById('customDate').value;
+        if (!dateInput) {
+            showToast('Please select a date', true);
+            return;
+        }
+        date = dateInput;
+    } else {
+        date = new Date().toISOString().split('T')[0];
+    }
+    
+    if (editingId !== null) {
+        let index = transactions.findIndex(t => t.id === editingId);
+        if (index !== -1) {
+            transactions[index] = {
+                ...transactions[index],
+                amount, type, mode, account, category, remarks: remarks || '-', date,
+                displayDate: formatDate(date)
+            };
+        }
+        editingId = null;
+        document.getElementById('editModeIndicator').classList.remove('active');
+        document.getElementById('addBtn').innerHTML = '✓ Add Transaction';
+        showToast('Transaction updated!');
+    } else {
+        let transaction = {
+            id: Date.now(),
+            amount, type, mode, account, category, remarks: remarks || '-',
+            date: date,
+            displayDate: formatDate(date),
+            timestamp: new Date(date).getTime()
+        };
+        transactions.push(transaction);
+        showToast('Transaction added!');
+    }
+    
+    localStorage.setItem('financeTrackerData', JSON.stringify(transactions));
+    
+    document.getElementById('amount').value = '';
+    document.getElementById('remarks').value = '';
+    document.getElementById('customDateToggle').checked = false;
+    document.getElementById('datePickerContainer').style.display = 'none';
+    
+    renderHistory();
+}
+
+function editTransaction(id) {
+    let transaction = transactions.find(t => t.id === id);
+    if (!transaction) return;
+    
+    switchTab('add');
+    editingId = id;
+    document.getElementById('amount').value = transaction.amount;
+    document.getElementById('type').value = transaction.type;
+    updateCategoryDropdown();
+    document.getElementById('mode').value = transaction.mode;
+    updateAccounts();
+    document.getElementById('account').value = transaction.account;
+    document.getElementById('category').value = transaction.category;
+    document.getElementById('remarks').value = transaction.remarks === '-' ? '' : transaction.remarks;
+    
+    document.getElementById('customDateToggle').checked = true;
+    document.getElementById('datePickerContainer').style.display = 'block';
+    document.getElementById('customDate').value = transaction.date;
+    
+    document.getElementById('editModeIndicator').classList.add('active');
+    document.getElementById('editDate').textContent = transaction.displayDate;
+    document.getElementById('addBtn').innerHTML = '✏️ Update';
+    
+    document.querySelector('.card').scrollIntoView({ behavior: 'smooth' });
+}
+
+function deleteTransaction(id) {
+    if (confirm('Delete this transaction?')) {
+        transactions = transactions.filter(t => t.id !== id);
+        localStorage.setItem('financeTrackerData', JSON.stringify(transactions));
+        if (editingId === id) cancelEdit();
+        renderHistory();
+        showToast('Transaction deleted');
+    }
+}
+
+function cancelEdit() {
+    editingId = null;
+    document.getElementById('editModeIndicator').classList.remove('active');
+    document.getElementById('addBtn').innerHTML = '✓ Add Transaction';
+    document.getElementById('amount').value = '';
+    document.getElementById('remarks').value = '';
+    document.getElementById('customDateToggle').checked = false;
+    document.getElementById('datePickerContainer').style.display = 'none';
+    document.getElementById('type').value = 'expense';
+    updateCategoryDropdown();
+    document.getElementById('mode').value = 'credit_card';
+    updateAccounts();
+}
+
+// Export functions
+function exportToGmail() {
+    let monthTx = getTransactionsForMonth(historyMonth);
+    let totalIncome = 0, totalExpense = 0, totalInvestment = 0;
+    let expenseBreakdown = {};
+    
+    monthTx.forEach(t => {
+        if (t.type === 'income') totalIncome += t.amount;
+        else if (t.type === 'expense') {
+            totalExpense += t.amount;
+            expenseBreakdown[t.account] = (expenseBreakdown[t.account] || 0) + t.amount;
+        }
+        else if (t.type === 'investment') totalInvestment += t.amount;
+    });
+    
+    let subject = `Finance Report - ${formatMonthYear(historyMonth)}`;
+    let body = `🏦 FINANCE TRACKER REPORT\n`;
+    body += `═`.repeat(45) + `\n`;
+    body += `📅 ${formatMonthYear(historyMonth)}\n`;
+    body += `═`.repeat(45) + `\n\n`;
+    body += `💰 Total Income:     ₹${totalIncome.toFixed(2)}\n`;
+    body += `💸 Total Expense:    ₹${totalExpense.toFixed(2)}\n`;
+    body += `📊 Total Investment: ₹${totalInvestment.toFixed(2)}\n`;
+    body += `⚖️ Net Balance:      ₹${(totalIncome - totalExpense - totalInvestment).toFixed(2)}\n\n`;
+    
+    if (Object.keys(expenseBreakdown).length > 0) {
+        body += `📊 EXPENSE BREAKDOWN:\n`;
+        for (let acc in expenseBreakdown) {
+            body += `   • ${acc}: ₹${expenseBreakdown[acc].toFixed(2)}\n`;
+        }
+        body += `\n`;
+    }
+    
+    body += `📜 TRANSACTIONS (${monthTx.length} entries):\n`;
+    body += `─`.repeat(45) + `\n`;
+    monthTx.sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(t => {
+        let typeSymbol = t.type === 'expense' ? '🔻' : (t.type === 'income' ? '🔺' : '📊');
+        body += `${typeSymbol} ${t.displayDate || formatDate(t.date)} | ₹${t.amount} | ${t.account} | ${t.category}\n`;
+    });
+    
+    body += `\n— Generated by Flow Finance Tracker —`;
+    
+    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    showToast('Opening Gmail...');
+}
+
+function copyToClipboard() {
+    let monthTx = getTransactionsForMonth(historyMonth);
+    let totalIncome = 0, totalExpense = 0, totalInvestment = 0;
+    
+    monthTx.forEach(t => {
+        if (t.type === 'income') totalIncome += t.amount;
+        else if (t.type === 'expense') totalExpense += t.amount;
+        else if (t.type === 'investment') totalInvestment += t.amount;
+    });
+    
+    let text = `Finance Report - ${formatMonthYear(historyMonth)}\n`;
+    text += `Total Income: ₹${totalIncome.toFixed(2)} | Expense: ₹${totalExpense.toFixed(2)} | Investment: ₹${totalInvestment.toFixed(2)}\n`;
+    text += `Net: ₹${(totalIncome - totalExpense - totalInvestment).toFixed(2)}\n`;
+    text += `─`.repeat(40) + `\n`;
+    monthTx.slice(0, 15).forEach(t => {
+        text += `${t.displayDate || formatDate(t.date)} | ₹${t.amount} | ${t.account}\n`;
+    });
+    
+    navigator.clipboard.writeText(text);
+    showToast('Copied to clipboard!');
+}
+
+// Account management
+function getAccountOptions(mode) {
+    if (mode === 'credit_card') return customAccounts.credit_cards;
+    return customAccounts.bank_accounts;
+}
+
+function updateAccounts() {
+    let mode = document.getElementById('mode').value;
+    let accSelect = document.getElementById('account');
+    let options = getAccountOptions(mode);
+    accSelect.innerHTML = '';
+    options.forEach(acc => {
+        let opt = document.createElement('option');
+        opt.value = acc;
+        opt.text = acc;
+        if (acc === 'Federal Bank') opt.selected = true;
+        accSelect.appendChild(opt);
+    });
+}
+
+function addCustomAccount() {
+    let name = document.getElementById('customAccountName').value.trim();
+    let mode = document.getElementById('customAccountMode').value;
+    if (!name) {
+        showToast('Enter account name', true);
+        return;
+    }
+    if (mode === 'credit_card') {
+        if (customAccounts.credit_cards.includes(name)) {
+            showToast('Account already exists', true);
+            return;
+        }
+        customAccounts.credit_cards.push(name);
+        customAccounts.credit_cards.sort();
+    } else {
+        if (customAccounts.bank_accounts.includes(name)) {
+            showToast('Account already exists', true);
+            return;
+        }
+        customAccounts.bank_accounts.push(name);
+        customAccounts.bank_accounts.sort();
+    }
+    localStorage.setItem('customFinanceAccounts', JSON.stringify(customAccounts));
+    updateAccounts();
+    document.getElementById('customAccountName').value = '';
+    document.getElementById('addAccountSection').classList.remove('open');
+    showToast(`✓ "${name}" added`);
+}
+
+function toggleAddAccount() {
+    document.getElementById('addAccountSection').classList.toggle('open');
+}
+
+// Event listeners
+document.getElementById('customDateToggle').addEventListener('change', function(e) {
+    let container = document.getElementById('datePickerContainer');
+    container.style.display = e.target.checked ? 'block' : 'none';
+    if (e.target.checked && !document.getElementById('customDate').value) {
+        document.getElementById('customDate').value = new Date().toISOString().split('T')[0];
+    }
+});
+
+document.getElementById('type').addEventListener('change', updateCategoryDropdown);
+document.getElementById('mode').addEventListener('change', updateAccounts);
+
+// Initialize
+updateCategoryDropdown();
+updateAccounts();
+updateMonthDisplay();
+updateHistoryMonthDisplay();
+</script>
+
+</body>
+</html>
